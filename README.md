@@ -22,6 +22,53 @@ python app.py
 
 The API listens on `http://localhost:5000` by default.
 
+## React frontend
+
+The React/Vite app is in `frontend/`. Start the Flask API first, then from a
+second terminal:
+
+```powershell
+cd frontend
+Copy-Item .env.example .env
+npm install
+npm run dev
+```
+
+Set `VITE_API_URL` in `frontend/.env` if the Flask API is not at
+`http://localhost:5000`. In the header, enter an existing `users.id` to use
+the student registration features. Authentication is intentionally disabled.
+
+## Seat capacity setup
+
+The existing backend had no event create/update/delete routes or capacity
+fields. Before using those features, run `Backend/capacity_migration.sql` once
+in the Supabase SQL editor. It adds `events.capacity` and `events.is_open`, a
+unique registration constraint, and database functions that serialize seat
+reservations, remove an event and its registrations atomically, and return
+applicant counts. Existing events receive capacity `0`; set a real capacity in
+the organizer view before accepting registrations. The migration assumes
+`events.id`, `registrations.user_id`, and `registrations.event_id` are UUIDs,
+and that the existing `events` table accepts `title`, `description`,
+`location`, `date`, and `category` fields used by the design.
+
+The app refreshes API data every 12 seconds. Database requests still follow
+the Supabase grants and RLS policies configured for the existing publishable
+key.
+
+## Vercel deployment
+
+Import this GitHub repository in Vercel and set the project **Root Directory**
+to `frontend`. The included `frontend/vercel.json` selects Vite, builds with
+`npm run build`, serves `dist`, and rewrites SPA routes to `index.html`.
+Configure this environment variable for Production (and Preview if needed):
+
+```text
+VITE_API_URL=https://campusconnect-9mxl.onrender.com
+```
+
+The API URL is also set in `frontend/.env.production`; Vercel environment
+settings can override it. Redeploy after changing environment variables.
+
 ## API routes
 
 | Method | Path | Purpose |

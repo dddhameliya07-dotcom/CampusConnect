@@ -11,6 +11,7 @@ Backend/venv/
 .env
 .env.*
 !.env.example
+!frontend/.env.production
 
 # Local editor and agent state
 .vscode/
@@ -21,6 +22,8 @@ Backend/.agents/
 Backend/.claude/
 
 # Build and test artifacts
+node_modules/
+.npm-cache/
 build/
 dist/
 *.egg-info/
